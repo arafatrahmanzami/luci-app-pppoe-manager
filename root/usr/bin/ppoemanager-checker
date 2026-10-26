@@ -106,13 +106,13 @@ rm -f "$SESSION_TMP.active"
 if [ -f "$SESSION_TMP.ended" ] && [ -f "$META_FILE" ] && [ -s "$SESSION_TMP.ended" ]; then
     cp "$META_FILE" "$META_FILE.tmp"
     : > "$META_FILE.new"
-    while IFS='|' read -r user price notes first_seen last_seen sessions total_seconds total_paid total_rx total_tx; do
+    while IFS='|' read -r user price notes first_seen last_seen sessions total_seconds total_paid total_rx total_tx dl_rate ul_rate; do
         [ -z "$user" ] && continue
         ADD_RX=$(awk -F'|' -v u="$user" '$2==u { s+=$3 } END { print s+0 }' "$SESSION_TMP.ended")
         ADD_TX=$(awk -F'|' -v u="$user" '$2==u { s+=$4 } END { print s+0 }' "$SESSION_TMP.ended")
         NEW_RX=$(( ${total_rx:-0} + ADD_RX ))
         NEW_TX=$(( ${total_tx:-0} + ADD_TX ))
-        echo "$user|$price|$notes|$first_seen|$last_seen|$sessions|$total_seconds|$total_paid|$NEW_RX|$NEW_TX" >> "$META_FILE.new"
+        echo "$user|$price|$notes|$first_seen|$last_seen|$sessions|$total_seconds|$total_paid|$NEW_RX|$NEW_TX|$dl_rate|$ul_rate" >> "$META_FILE.new"
     done < "$META_FILE.tmp"
     mv "$META_FILE.new" "$META_FILE"
     rm -f "$META_FILE.tmp"
